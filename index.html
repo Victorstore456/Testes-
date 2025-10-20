@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VICTOR STORE - Sua Loja de Apps (Design Dinâmico)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Cores Primárias e Secundárias */
+            --primary-bg-white: #F8F9FA; 
+            --highlight-color: #6DE350; /* Verde de destaque */
+            --secondary-highlight-color: #007BFF; /* Azul de destaque */
+
+            /* Cores de Texto */
+            --text-color-dark: #212B36; 
+            --text-color-light: #F8F9FA; 
+            --text-color-muted: #6B7B8F; 
+
+            /* Sombras e Bordas */
+            --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.05);
+            --shadow-medium: 0 8px 16px rgba(0, 0, 0, 0.1);
+            --border-radius-base: 12px;
+            
+            /* Tipografia */
+            --font-family-base: 'Poppins', sans-serif;
+        }
+
+        /* --- Estilos Globais e Reset --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family-base);
+            background-color: var(--primary-bg-white);
+            color: var(--text-color-dark);
+            line-height: 1.6;
+        }
+        
+        /* --- Barra Superior e Pesquisa (sticky) --- */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 5%;
+            background-color: var(--primary-bg-white); 
+            box-shadow: var(--shadow-light);
+            z-index: 1000;
+            position: sticky; 
+            top: 0;
+        }
+        
+        .logo a {
+            font-size: 1.2rem; 
+            font-weight: 700;
+            color: var(--text-color-dark); 
+            text-decoration: none;
+            letter-spacing: -1px;
+            transition: color 0.3s;
+        }
+        .logo a span {
+            color: var(--highlight-color);
+        }
+
+        .search-full-bar {
+            flex-grow: 1; 
+            margin: 0 15px;
+        }
+        
+        .search-input-wrapper {
+            display: flex;
+            align-items: center;
+            background-color: #E9ECEF; 
+            border-radius: 25px;
+            padding: 8px 15px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0 0 0 10px; 
+            border: none;
+            outline: none;
+            background: none;
+            font-size: 0.95rem;
+            color: var(--text-color-dark);
+        }
+        
+        .search-icon {
+            color: var(--text-color-muted);
+            width: 20px;
+            height: 20px;
+        }
+
+        .hamburger-btn {
+            background: none;
+            border: none;
+            color: var(--text-color-dark); 
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+            display: flex; 
+            z-index: 1001;
+            margin-left: 10px;
+        }
+        
+        /* --- Menu Hamburguer (NOVO ESTILO) --- */
+        .nav-menu { 
+            display: flex; 
+            flex-direction: column;
+            justify-content: space-between; 
+            position: fixed; top: 0; right: 0; width: 70%; max-width: 300px; height: 100%; 
+            background-color: var(--text-color-dark); 
+            box-shadow: -4px 0 10px rgba(0, 0, 0, 0.3);
+            padding: 10px 0; 
+            transition: transform 0.3s ease-in-out;
+            transform: translateX(100%); z-index: 999;
+        }
+        .nav-menu.open { transform: translateX(0); }
+        .menu-overlay { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0, 0, 0, 0.5); z-index: 998; 
+        }
+        .nav-menu.open ~ .menu-overlay { display: block; }
+        
+        .nav-menu ul {
+            list-style: none;
+            padding: 50px 20px 20px 20px; 
+            overflow-y: auto; 
+            flex-grow: 1;
+        }
+        
+        /* Estilo dos Botões Grandes */
+        .nav-menu li {
+            margin-bottom: 10px;
+        }
+        .nav-menu a, #menu-profile-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px; 
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-color-light);
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+        .nav-menu a:hover, #menu-profile-container:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Container de Perfil */
+        #menu-profile-container {
+            display: none; /* Controlado pelo JS */
+            padding: 10px 15px;
+            margin-bottom: 15px;
+        }
+        .profile-image-menu {
+            width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+            border: 2px solid var(--highlight-color);
+        }
+        .profile-name-menu {
+            font-weight: 600;
+            color: var(--text-color-light);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        /* Ajuste para links SEM SVG (como o Suporte) */
+        .nav-menu a.no-icon {
+            padding-left: 15px; /* Mantém o padding esquerdo */
+            gap: 0;
+            justify-content: center; /* Centraliza o texto */
+            background-color: var(--highlight-color); /* Destaque para o botão Suporte */
+            color: var(--text-color-dark); 
+            font-weight: 700;
+        }
+        .nav-menu a.no-icon:hover {
+            background-color: #5ac743;
+        }
+        .nav-menu a svg {
+            min-width: 24px; 
+            height: 24px;
+            color: var(--highlight-color); /* Cor de destaque nos ícones */
+        }
+
+        /* Estilo do Rodapé de Direitos Autorais */
+        .menu-footer {
+            padding: 15px 20px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.5);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* --- Barra de Filtros (Estabilizada) --- */
+        .category-filter-bar {
+            display: flex;
+            overflow-x: auto;
+            padding: 0 5%;
+            margin-bottom: 20px;
+            background-color: var(--primary-bg-white);
+            -webkit-overflow-scrolling: touch;
+            padding-top: 10px; 
+            top: 55px; /* Abaixo da top-bar */
+            position: sticky; 
+            z-index: 990;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+        }
+        .category-filter-bar::-webkit-scrollbar { display: none; }
+
+        .filter-button {
+            flex-shrink: 0;
+            background-color: transparent;
+            border: 1px solid var(--text-color-muted);
+            color: var(--text-color-dark);
+            padding: 8px 15px;
+            margin-right: 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: background-color 0.2s, border-color 0.2s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .filter-button:hover {
+            background-color: #E9ECEF;
+        }
+
+        .filter-button.active {
+            background-color: var(--secondary-highlight-color);
+            border-color: var(--secondary-highlight-color);
+            color: var(--text-color-light);
+        }
+
+        /* --- Layout Principal e Cards (Mantidos) --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 5%; }
+        .content-section { margin-bottom: 30px; }
+        .section-header h2 { font-size: 1.3rem; font-weight: 600; color: var(--text-color-dark); }
+        .view-all-link { color: var(--secondary-highlight-color); text-decoration: none; font-weight: 500; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        
+        /* NOVO: Contêiner para o feed misturado (GRID VERTICAL) */
+        .dynamic-feed-container { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); 
+            gap: 20px; 
+            padding-bottom: 30px; 
+        }
+        .dynamic-feed-container .app-card { width: 100%; flex-shrink: 1; }
+        
+        /* Lista Horizontal e Cards (Usado para as Seções INJETADAS) */
+        .content-grid { 
+            display: flex; 
+            overflow-x: auto; 
+            gap: 15px; 
+            padding-bottom: 15px; 
+            -webkit-overflow-scrolling: touch; 
+        }
+        .content-grid::-webkit-scrollbar { display: none; }
+        .app-card { 
+            background-color: var(--primary-bg-white); 
+            border-radius: var(--border-radius-base); 
+            padding: 0; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            text-align: center; 
+            cursor: pointer; 
+            width: 100px; 
+            flex-shrink: 0; 
+            height: auto; 
+        }
+        .app-icon { width: 90px; height: 90px; border-radius: 15px; object-fit: cover; margin-bottom: 8px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); }
+        .app-title { font-size: 0.85rem; font-weight: 500; color: var(--text-color-dark); margin-bottom: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; width: 100%; }
+        .app-description { font-size: 0.75rem; color: var(--text-color-muted); line-height: 1.2; height: 30px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .no-search-results { width: 100%; text-align: center; color: var(--text-color-muted); padding: 40px 0; font-size: 1.1rem; margin-top: 20px; }
+        
+        /* Modal de Lista Completa (Grid Vertical) */
+        .full-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 20px; padding: 20px; }
+        #full-list-modal .app-card { width: 100%; flex-shrink: 1; }
+        
+        /* --- Modal Content (Detalhes) --- */
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.6); justify-content: center; align-items: center; padding: 20px; }
+        .modal-content { background-color: var(--primary-bg-white); padding: 0; border-radius: var(--border-radius-base); width: 90%; max-width: 450px; position: relative; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-medium); }
+        .modal-close { position: absolute; top: 10px; right: 15px; color: var(--text-color-light); font-size: 28px; font-weight: bold; cursor: pointer; z-index: 2001; text-shadow: 0 0 5px rgba(0, 0, 0, 0.5); }
+        .details-header { position: relative; width: 100%; height: 150px; overflow: hidden; border-top-left-radius: var(--border-radius-base); border-top-right-radius: var(--border-radius-base); margin-bottom: 20px; }
+        #details-icon { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .details-info { position: absolute; bottom: 0; left: 0; width: 100%; padding: 10px 20px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.7)); color: var(--text-color-light); z-index: 10; }
+        .details-info h3 { font-size: 1.2rem; margin-bottom: 2px; }
+        #details-category-info { font-size: 0.8rem; color: rgba(255, 255, 255, 0.8); }
+        .modal-content > p { padding: 0 20px; }
+        .details-full-description { font-size: 0.95rem; color: var(--text-color-dark); margin-bottom: 25px; }
+        .details-download-btn { display: block; width: calc(100% - 40px); margin: 0 20px 20px; padding: 12px 20px; background-color: var(--highlight-color); color: var(--text-color-dark); border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s, transform 0.1s; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); }
+        .details-download-btn:hover { background-color: #5ac743; transform: translateY(-1px); }
+        .details-download-btn:disabled { background-color: var(--text-color-muted); cursor: not-allowed; }
+        #related-apps-section { padding: 0 20px; margin-top: 20px; border-top: 1px solid #eee; }
+        .related-section-header { font-size: 1rem; margin-top: 15px; margin-bottom: 10px; padding: 0; }
+        #related-apps-grid { padding-bottom: 10px; }
+        
+        /* Estilos Comuns para os Modais de Auth/Perfil/Reset */
+        .auth-form-group { margin-bottom: 15px; }
+        .auth-form-group label { display: block; margin-bottom: 5px; font-size: 0.9rem; font-weight: 500; }
+        .auth-form-group input, .auth-form-group select {
+            width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 1rem;
+        }
+        .form-footer {
+            margin-top: 20px; text-align: center;
+        }
+        .form-footer a { color: var(--secondary-highlight-color); text-decoration: none; font-size: 0.9rem; }
+        .form-footer a:hover { text-decoration: underline; }
+        .auth-title { padding: 20px; font-size: 1.5rem; font-weight: 600; border-bottom: 1px solid #eee; margin-bottom: 20px; }
+        .auth-modal .modal-content, .profile-modal .modal-content, .reset-modal .modal-content { 
+            padding: 0;
+            max-width: 400px; 
+        }
+        .auth-modal form, .profile-modal form, .reset-modal form {
+            padding: 0 20px 20px;
+        }
+        .submit-btn {
+            width: 100%; padding: 12px; background-color: var(--secondary-highlight-color); color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s; margin-top: 10px;
+        }
+        .submit-btn:hover { background-color: #0069d9; }
+        
+        #toggle-auth-link { margin-top: 15px; display: block; font-size: 0.9rem; }
+        #forgot-password-link { display: block; margin-top: 10px; }
+        #register-fields { display: none; }
+        #auth-password-confirm { display: none; }
+
+
+        @media (min-width: 768px) {
+            .hamburger-btn { display: none; }
+            .nav-menu { display: none !important; }
+            .menu-overlay { display: none !important; }
+            .content-grid .app-card { width: 120px; }
+            .app-icon { width: 110px; height: 110px; }
+            .dynamic-feed-container { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 25px; }
+            .full-list-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 25px; }
+            .modal-content { max-width: 500px; }
+        }
+    </style>
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="logo">
+            <a href="#">VICTOR<span>STORE</span></a>
+        </div>
+        
+        <div class="search-full-bar">
+            <div class="search-input-wrapper">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search search-icon"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="search-input" class="search-input" placeholder="Pesquisar Apps, Jogos, Software...">
+            </div>
+        </div>
+        
+        <button class="hamburger-btn" id="hamburger-btn" aria-label="Abrir Menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        </button>
+    </div>
+
+    <nav class="nav-menu" id="hamburger-menu">
+        <ul>
+            <li id="open-profile-modal-btn">
+                <div id="menu-profile-container" style="display: none;">
+                    <img id="profile-image-menu" src="assets/default_profile.png" class="profile-image-menu" alt="Perfil">
+                    <span id="profile-name-menu">Usuário</span>
+                </div>
+            </li>
+            
+            <li id="menu-login-link"><a href="#" id="open-auth-modal-btn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-in"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+                Login/Criar Conta
+            </a></li>
+            
+             <li><a href="#" data-filter-type="jogo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-gamepad-2"><path d="M6 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2Z"/><path d="M12 15h1"/><path d="M11 14v1"/></svg>
+                Jogos
+            </a></li>
+            <li><a href="#" data-filter-type="app_geral">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-app-window"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 11h.01"/><path d="M12 2v2"/><path d="M6 2v2"/><path d="M18 2v2"/></svg>
+                Apps
+            </a></li>
+            <li><a href="#" data-filter-type="frp">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-lock-open"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                FRP/Desbloqueio
+            </a></li>
+            <li><a href="#" data-filter-type="software">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-dot"><path d="M12 12h.01"/><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M12 19v4"/><path d="M8 23h8"/></svg>
+                Software
+            </a></li>
+            
+            <li id="menu-logout-link" style="display: none;"><a href="#" id="logout-btn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-out"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="3" x2="15" y1="12" y2="12"/></svg>
+                Sair
+            </a></li>
+
+            <li><a href="https://wa.me/258857629056" target="_blank" rel="noopener noreferrer" class="no-icon">
+                Suporte
+            </a></li>
+        </ul>
+        <div class="menu-footer">
+            victorstore© 2025
+        </div>
+    </nav>
+    <div class="menu-overlay"></div> 
+    
+    <nav class="category-filter-bar" id="category-filter-bar">
+    </nav>
+
+
+    <main class="container">
+        
+        <div id="search-results-message" class="no-search-results" style="display:none;"></div>
+        
+        <div id="main-content-container">
+            <div class="loading-message" style="width: 100%; text-align: center; padding: 50px 0;">Carregando conteúdo...</div>
+        </div>
+
+    </main>
+
+    <div id="details-modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" data-modal="details-modal">&times;</span>
+            <div class="details-header">
+                <img id="details-icon" src="" alt="Capa do Item">
+                <div class="details-info">
+                    <h3 id="details-title"></h3>
+                    <p id="details-category-info"></p> 
+                </div>
+            </div>
+            <p id="details-full-description" class="details-full-description"></p> 
+            <button class="details-download-btn" id="details-download-btn">Baixar Agora</button>
+            <p id="details-login-prompt" class="login-prompt" style="display: none; text-align: center; padding: 10px 20px; color: #DC3545; font-weight: 500;"></p>
+
+            <section id="related-apps-section" style="display: none;">
+                <h3 class="related-section-header">Mais da mesma Categoria</h3>
+                <div class="content-grid" id="related-apps-grid" style="padding-bottom: 0; margin-bottom: 0;">
+                </div>
+            </section>
+        </div>
+    </div>
+    
+    <div id="full-list-modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" data-modal="full-list-modal">&times;</span>
+            <h2 id="full-list-title"></h2>
+            <div class="full-list-grid" id="full-list-grid">
+            </div>
+        </div>
+    </div>
+
+    <div id="auth-modal" class="modal auth-modal">
+        <div class="modal-content">
+            <span class="modal-close" data-modal="auth-modal">&times;</span>
+            <h2 id="auth-title" class="auth-title">Faça Login</h2>
+            <form id="auth-form" data-mode="login">
+                <div class="auth-form-group">
+                    <label for="auth-email">E-mail</label>
+                    <input type="email" id="auth-email" required>
+                </div>
+                
+                <div id="register-fields" style="display: none;">
+                    <div class="auth-form-group">
+                        <label for="register-name">Nome Completo</label>
+                        <input type="text" id="register-name" required>
+                    </div>
+                    <div class="auth-form-group">
+                        <label for="register-bday">Data de Nascimento</label>
+                        <input type="date" id="register-bday" required>
+                    </div>
+                    <div class="auth-form-group">
+                        <label for="register-gender">Gênero</label>
+                        <select id="register-gender" required>
+                            <option value="">Selecione...</option>
+                            <option value="F">Feminino</option>
+                            <option value="M">Masculino</option>
+                            <option value="O">Outro</option>
+                        </select>
+                    </div>
+                    <div class="auth-form-group">
+                        <label for="register-partner">Nome do(a) Namorado(a) (Obrigatório)</label>
+                        <input type="text" id="register-partner" placeholder="Para confirmar que é você" required>
+                    </div>
+                    <div class="auth-form-group">
+                        <label for="register-photo">Foto de Perfil (Opcional)</label>
+                        <input type="file" id="register-photo" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="auth-form-group">
+                    <label for="auth-password">Palavra-passe</label>
+                    <input type="password" id="auth-password" required>
+                </div>
+                
+                <div class="auth-form-group" id="auth-password-confirm" style="display: none;">
+                    <label for="confirm-password">Confirmar Palavra-passe</label>
+                    <input type="password" id="confirm-password" required>
+                </div>
+
+                <button type="submit" id="auth-submit-btn" class="submit-btn">Entrar</button>
+
+                <div class="form-footer">
+                    <a href="#" id="forgot-password-link">Esquecí minha palavra-passe</a>
+                    <a href="#" id="toggle-auth-link">Criar conta com Google/E-mail</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div id="profile-modal" class="modal profile-modal">
+        <div class="modal-content">
+            <span class="modal-close" data-modal="profile-modal">&times;</span>
+            <h2 class="auth-title">Editar Perfil</h2>
+            <form id="profile-form">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <img id="current-profile-image" src="assets/default_profile.png" alt="Sua Foto" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid var(--highlight-color);">
+                </div>
+                
+                <div class="auth-form-group">
+                    <label for="edit-photo">Alterar Foto</label>
+                    <input type="file" id="edit-photo" accept="image/*">
+                </div>
+                <div class="auth-form-group">
+                    <label for="edit-name-input">Nome</label>
+                    <input type="text" id="edit-name-input" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="edit-bday-input">Data de Nascimento</label>
+                    <input type="date" id="edit-bday-input" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="edit-gender-input">Gênero</label>
+                    <select id="edit-gender-input" required>
+                        <option value="F">Feminino</option>
+                        <option value="M">Masculino</option>
+                        <option value="O">Outro</option>
+                    </select>
+                </div>
+                <div class="auth-form-group">
+                    <label for="edit-partner-input">Nome do(a) Namorado(a)</label>
+                    <input type="text" id="edit-partner-input" required>
+                </div>
+                
+                <div class="auth-form-group" style="margin-top: 25px;">
+                    <label for="edit-password-input">Palavra-passe ATUAL (Obrigatório para Salvar)</label>
+                    <input type="password" id="edit-password-input" required placeholder="Digite sua senha atual">
+                </div>
+                
+                <div class="auth-form-group">
+                    <label for="new-password-input">Nova Palavra-passe (Opcional)</label>
+                    <input type="password" id="new-password-input" placeholder="Deixe vazio para manter a atual">
+                </div>
+
+                <button type="submit" class="submit-btn">Salvar Alterações</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="reset-modal" class="modal reset-modal">
+        <div class="modal-content">
+            <span class="modal-close" data-modal="reset-modal">&times;</span>
+            <h2 id="reset-title" class="auth-title">Esquecí senha</h2>
+            
+            <form id="forgot-password-form">
+                <p style="padding: 0 20px 15px; font-size: 0.9rem;">Digite seus dados e, se eles baterem, enviaremos um link de redefinição.</p>
+                <div class="auth-form-group">
+                    <label for="reset-email">Seu E-mail</label>
+                    <input type="email" id="reset-email" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="reset-bday">Sua Data de Nascimento</label>
+                    <input type="date" id="reset-bday" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="reset-partner">Nome do(a) Namorado(a)</label>
+                    <input type="text" id="reset-partner" required>
+                </div>
+                
+                <button type="submit" class="submit-btn">Receber Link de Reset</button>
+                
+                <div class="form-footer">
+                    <a href="#" id="nao-lembro-de-nada-link">Não lembro de nada! Preciso de ajuda do Admin.</a>
+                </div>
+            </form>
+            
+            <form id="not-remember-form" style="display: none;">
+                <p style="padding: 0 20px 15px; font-size: 0.9rem;">Preencha para notificarmos o administrador, que entrará em contato via WhatsApp ou e-mail.</p>
+                <div class="auth-form-group">
+                    <label for="not-remember-email">Seu E-mail</label>
+                    <input type="email" id="not-remember-email" required>
+                </div>
+                <div class="auth-form-group">
+                    <label for="not-remember-whatsapp">Seu WhatsApp</label>
+                    <input type="tel" id="not-remember-whatsapp" placeholder="+258..." required>
+                </div>
+                
+                <button type="submit" class="submit-btn">Solicitar Ajuda do Admin</button>
+            </form>
+        </div>
+    </div>
+    
+    
+    <script src="https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js"></script>
+    <script type="module">
+        // Conteúdo de main.js
+
+        // Versão atual do CÓDIGO web. Apenas mude este número quando fizer uma GRANDE atualização.
+        // A versão do SERVIDOR (Firestore) deve ser MAIOR que esta para forçar o reload.
+        const CURRENT_UI_VERSION = 1.0; 
+
+        // --- 1. CONFIGURAÇÃO E IMPORTS FIREBASE ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+        import { 
+            getFirestore, 
+            collection, 
+            query, 
+            orderBy, 
+            getDocs,
+            doc,
+            getDoc,
+            setDoc, // NOVO: Para salvar dados personalizados
+            updateDoc, // NOVO: Para atualizar dados personalizados
+            runTransaction, // NOVO: Para operações seguras
+        } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword, 
+            signInWithEmailAndPassword, 
+            sendPasswordResetEmail,
+            onAuthStateChanged,
+            updateProfile,
+            updatePassword,
+            reauthenticateWithCredential, // Para exigir a senha na edição
+            EmailAuthProvider, // Para reautenticação
+            signOut 
+        } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAqUbFJRI1CplOQptliKmVZH90LB2AlZus",
+            authDomain: "victor-store-42568.firebaseapp.com",
+            projectId: "victor-store-42568",
+            storageBucket: "victor-store-42568.firebasestorage.app",
+            messagingSenderId: "977015403689",
+            appId: "1:977015403689:web:724a68bf4f7ff27f3065b8"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app); // Inicializa o Auth
+
+        // --- 2. VARIÁVEIS GLOBAIS E REFERÊNCIAS DOM ---
+
+        let selectedItem = null; 
+        let currentUser = null; 
+        let currentCustomUserData = {}; // Armazena os dados personalizados do Firestore
+
+        // Referências do Menu e Pesquisa
+        const hamburgerMenu = document.getElementById('hamburger-menu');
+        const navMenu = document.getElementById('nav-menu');
+        const menuOverlay = document.getElementById('menu-overlay');
+        const searchInput = document.getElementById('search-input');
+        const contentGrid = document.getElementById('content-grid');
+        const detailsModal = document.getElementById('details-modal');
+        const fullListModal = document.getElementById('full-list-modal');
+        const detailsDownloadBtn = document.getElementById('details-download-btn');
+
+        // Novas Referências de Autenticação (Agora presentes no HTML)
+        const authModal = document.getElementById('auth-modal');
+        const authTitle = document.getElementById('auth-title');
+        const authForm = document.getElementById('auth-form');
+        const toggleAuthLink = document.getElementById('toggle-auth-link');
+        const forgotPasswordLink = document.getElementById('forgot-password-link');
+        const registerFields = document.getElementById('register-fields');
+        // Note: 'auth-password-confirm' é o contêiner. O input é 'confirm-password'
+        const authPasswordConfirm = document.getElementById('auth-password-confirm'); 
+        const authSubmitBtn = document.getElementById('auth-submit-btn');
+
+        // Novas Referências do Menu Hamburguer (Agora presentes no HTML)
+        const menuProfileContainer = document.getElementById('menu-profile-container');
+        const menuLoginLink = document.getElementById('menu-login-link');
+        const menuLogoutLink = document.getElementById('menu-logout-link');
+        const profileImageMenu = document.getElementById('profile-image-menu');
+        const profileNameMenu = document.getElementById('profile-name-menu');
+        const openProfileModalBtn = document.getElementById('open-profile-modal-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        // Novas Referências dos Modais de Perfil e Reset (Agora presentes no HTML)
+        const profileModal = document.getElementById('profile-modal');
+        const profileForm = document.getElementById('profile-form');
+        const resetModal = document.getElementById('reset-modal');
+        const forgotPasswordForm = document.getElementById('forgot-password-form');
+        const notRememberForm = document.getElementById('not-remember-form');
+
+
+        // --- 3. LÓGICA DE FIREBASE E AUTENTICAÇÃO ---
+
+        // A. Gerenciamento do Estado do Usuário
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            updateUIAfterAuth(user);
+            if (user) {
+                fetchUserProfile(user.uid); 
+            } else {
+                currentCustomUserData = {};
+            }
+        });
+
+        // B. Atualização da Interface (UI)
+        function updateUIAfterAuth(user) {
+            if (user) {
+                // Usuário Logado: Atualiza Menu e Botão de Download
+                menuLoginLink.style.display = 'none';
+                menuProfileContainer.style.display = 'flex';
+                menuLogoutLink.style.display = 'list-item';
+                
+                // Dados básicos do Auth
+                profileImageMenu.src = user.photoURL || 'assets/default_profile.png';
+                profileNameMenu.textContent = user.displayName || 'Usuário';
+
+                // Lógica do Download Gate
+                if (detailsDownloadBtn) detailsDownloadBtn.style.display = 'block'; 
+                const loginPrompt = document.getElementById('details-login-prompt');
+                if (loginPrompt) loginPrompt.style.display = 'none';
+
+            } else {
+                // Usuário Deslogado
+                menuLoginLink.style.display = 'list-item';
+                menuProfileContainer.style.display = 'none';
+                menuLogoutLink.style.display = 'none';
+                
+                // Lógica do Download Gate
+                if (detailsDownloadBtn) detailsDownloadBtn.style.display = 'none';
+                const loginPrompt = document.getElementById('details-login-prompt');
+                if (loginPrompt) {
+                    loginPrompt.textContent = "Para fazer o download, faça Login ou crie uma conta.";
+                    loginPrompt.style.display = 'block';
+                }
+            }
+        }
+
+        // C. Gerenciamento de Dados Customizados (Firestore)
+        async function fetchUserProfile(uid) {
+            try {
+                const docRef = doc(db, "users", uid);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    currentCustomUserData = docSnap.data();
+                    // Atualiza UI com dados customizados (se necessário)
+                } else {
+                    console.log("Perfil customizado não encontrado para o UID: " + uid);
+                    currentCustomUserData = {};
+                }
+            } catch (e) {
+                console.error("Erro ao buscar perfil customizado:", e);
+            }
+        }
+
+        // D. Lógica de Alternância de Formulário (Login/Registro)
+        toggleAuthLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (authForm.dataset.mode === 'login') {
+                // Mudar para Registro
+                authForm.dataset.mode = 'register';
+                authTitle.textContent = 'Criar Conta';
+                authSubmitBtn.textContent = 'Criar Conta';
+                toggleAuthLink.textContent = 'Já tenho conta';
+                registerFields.style.display = 'block';
+                authPasswordConfirm.style.display = 'block';
+            } else {
+                // Mudar para Login
+                authForm.dataset.mode = 'login';
+                authTitle.textContent = 'Faça Login';
+                authSubmitBtn.textContent = 'Entrar';
+                toggleAuthLink.textContent = 'Criar conta com Google/E-mail';
+                registerFields.style.display = 'none';
+                authPasswordConfirm.style.display = 'none';
+            }
+        });
+
+
+        // E. Submissão do Formulário de Login/Registro
+        authForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const isRegistering = authForm.dataset.mode === 'register';
+
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+
+            if (isRegistering) {
+                const name = document.getElementById('register-name').value;
+                const confirmPassword = document.getElementById('confirm-password').value; // CORRIGIDO: O ID do input é 'confirm-password'
+                const bday = document.getElementById('register-bday').value;
+                const gender = document.getElementById('register-gender').value;
+                const partner = document.getElementById('register-partner').value;
+                const photoFile = document.getElementById('register-photo').files[0];
+
+                if (password !== confirmPassword) {
+                    alert("As palavras-passe não batem.");
+                    return;
+                }
+                
+                try {
+                    // 1. Cria a conta no Firebase Auth
+                    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                    const user = userCredential.user;
+
+                    // **NOTA IMPORTANTE: Upload de Fotos**
+                    // A lógica de upload de arquivo para o Storage é complexa e omitida aqui.
+                    // Você deve implementar o upload e obter a URL. Usaremos um placeholder.
+                    const photoURL = 'assets/default_profile.png'; // Placeholder URL
+
+                    // 2. Atualiza o perfil básico (Nome e Foto)
+                    await updateProfile(user, {
+                        displayName: name,
+                        photoURL: photoURL
+                    });
+                    
+                    // 3. Salva dados personalizados no Firestore
+                    await setDoc(doc(db, "users", user.uid), {
+                        email: email,
+                        name: name,
+                        photoURL: photoURL,
+                        dateOfBirth: bday,
+                        gender: gender,
+                        partnerName: partner, // Nome do(a) namorado(a)
+                        createdAt: new Date()
+                    });
+
+                    alert("Conta criada com sucesso! Seja bem-vindo(a).");
+                    authModal.style.display = 'none';
+                    // onAuthStateChanged cuidará da atualização da UI.
+
+                } catch (error) {
+                    console.error("Erro ao registrar: ", error);
+                    alert("Erro ao criar conta: " + error.message);
+                }
+
+            } else {
+                // Lógica de Login
+                try {
+                    await signInWithEmailAndPassword(auth, email, password);
+                    authModal.style.display = 'none';
+                    // onAuthStateChanged cuidará da atualização da UI.
+                } catch (error) {
+                    console.error("Erro ao logar: ", error);
+                    // Mensagem de erro personalizada solicitada
+                    if (error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+                         alert("Os dados que digitou não batem");
+                    } else {
+                         alert("Erro de Login: " + error.message);
+                    }
+                }
+            }
+        });
+
+        // F. Abrir/Fechar Modais e Botões de Ação
+        document.getElementById('open-auth-modal-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            // Reseta para a tela de Login
+            authForm.dataset.mode = 'login';
+            authTitle.textContent = 'Faça Login';
+            authSubmitBtn.textContent = 'Entrar';
+            toggleAuthLink.textContent = 'Criar conta com Google/E-mail';
+            registerFields.style.display = 'none';
+            authPasswordConfirm.style.display = 'none';
+            document.getElementById('auth-modal').style.display = 'block';
+        });
+
+        openProfileModalBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (!currentUser || !currentCustomUserData) return;
+            
+            // Preenche o formulário de edição com os dados atuais
+            document.getElementById('edit-name-input').value = currentUser.displayName || '';
+            document.getElementById('edit-bday-input').value = currentCustomUserData.dateOfBirth || '';
+            document.getElementById('edit-gender-input').value = currentCustomUserData.gender || '';
+            document.getElementById('edit-partner-input').value = currentCustomUserData.partnerName || '';
+            document.getElementById('current-profile-image').src = currentUser.photoURL || 'assets/default_profile.png';
+            
+            profileModal.style.display = 'block';
+        });
+
+        logoutBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            try {
+                await signOut(auth);
+                alert("Sessão encerrada com sucesso.");
+                navMenu.classList.remove('open');
+                menuOverlay.style.display = 'none';
+            } catch (error) {
+                console.error("Erro ao sair: ", error);
+            }
+        });
+
+
+        // G. Lógica de Edição de Perfil (Exigindo Re-autenticação)
+        profileForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+            
+            const newName = document.getElementById('edit-name-input').value;
+            const newBday = document.getElementById('edit-bday-input').value;
+            const newGender = document.getElementById('edit-gender-input').value;
+            const newPartner = document.getElementById('edit-partner-input').value;
+            const currentPassword = document.getElementById('edit-password-input').value;
+            const newPassword = document.getElementById('new-password-input').value;
+            const newPhotoFile = document.getElementById('edit-photo').files[0];
+
+            if (!currentPassword) {
+                alert("Por favor, digite sua palavra-passe atual para confirmar as alterações.");
+                return;
+            }
+
+            try {
+                // 1. Re-autenticação: Exigir a senha atual
+                const credential = EmailAuthProvider.credential(currentUser.email, currentPassword);
+                await reauthenticateWithCredential(currentUser, credential);
+
+                // 2. Atualizar Senha (se houver)
+                if (newPassword) {
+                    await updatePassword(currentUser, newPassword);
+                    console.log("Senha atualizada com sucesso.");
+                }
+
+                // 3. Atualizar Dados Básicos do Auth (Nome, Foto)
+                let updatedPhotoURL = currentUser.photoURL;
+                if (newPhotoFile) {
+                     // **PLACEHOLDER:** Implementar lógica de upload para o Firebase Storage aqui e obter a nova URL.
+                     updatedPhotoURL = 'assets/new_profile_photo.png'; 
+                }
+                await updateProfile(currentUser, {
+                    displayName: newName,
+                    photoURL: updatedPhotoURL
+                });
+
+                // 4. Atualizar Dados Customizados no Firestore
+                const userDocRef = doc(db, "users", currentUser.uid);
+                await updateDoc(userDocRef, {
+                    name: newName,
+                    photoURL: updatedPhotoURL,
+                    dateOfBirth: newBday,
+                    gender: newGender,
+                    partnerName: newPartner
+                });
+
+                alert("Perfil atualizado com sucesso!");
+                profileModal.style.display = 'none';
+                document.getElementById('edit-password-input').value = '';
+                document.getElementById('new-password-input').value = '';
+
+            } catch (error) {
+                console.error("Erro ao atualizar perfil: ", error);
+                if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+                    alert("Palavra-passe atual incorreta. As alterações não foram salvas.");
+                } else {
+                    alert("Erro ao atualizar perfil: " + error.message);
+                }
+            }
+        });
+
+
+        // H. Lógica de Recuperação de Senha (Customizada e Backend Necessário)
+
+        forgotPasswordLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            authModal.style.display = 'none';
+            resetModal.style.display = 'block';
+            document.getElementById('reset-title').textContent = 'Esquecí senha';
+            forgotPasswordForm.style.display = 'block';
+            notRememberForm.style.display = 'none';
+        });
+
+        document.getElementById('nao-lembro-de-nada-link').addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById('reset-title').textContent = 'Não lembro de nada';
+            forgotPasswordForm.style.display = 'none';
+            notRememberForm.style.display = 'block';
+        });
+
+        // Submissão do Reset Simples (Com validação Customizada - REQUER BACKEND SEGURO)
+        forgotPasswordForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('reset-email').value;
+            const bday = document.getElementById('reset-bday').value;
+            const partner = document.getElementById('reset-partner').value;
+
+            alert("AVISO: Esta etapa requer um serviço de BACKEND (Firebase Cloud Functions) para verificar a data de nascimento e o nome do(a) namorado(a) com segurança, e então enviar o email de redefinição de senha do Firebase.");
+            
+            // **Ação do CLIENTE:** Envia os dados para o Backend
+            // fetch('/api/secure-password-reset', { method: 'POST', body: JSON.stringify({ email, bday, partner }) });
+
+            // **SIMULAÇÃO DE SUCESSO:** Se o backend confirmar, ele enviaria a senha, ou você chama:
+            // sendPasswordResetEmail(auth, email);
+
+            // Simplificando para mostrar o próximo passo da UI (CÓDIGO AUTOMÁTICO - NÃO RECOMENDADO)
+            resetModal.style.display = 'none';
+            alert("Um código (link) foi enviado para o seu e-mail (simulação). Por favor, verifique.");
+        });
+
+        // Submissão do Reset Complexo (Notificação Admin - REQUER BACKEND)
+        notRememberForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('not-remember-email').value;
+            const whatsapp = document.getElementById('not-remember-whatsapp').value;
+
+            alert(`AVISO: O sistema irá notificar seu Painel de Administração (Backend) que o usuário ${email} e ${whatsapp} precisa de ajuda. Isso requer a implementação do Firebase Admin SDK e FCM no seu servidor.`);
+            
+            // **Ação do CLIENTE:** Envia os dados para o Backend
+            // fetch('/api/admin-notify-reset', { method: 'POST', body: JSON.stringify({ email, whatsapp }) });
+
+            // Se a requisição for bem-sucedida, informa o usuário:
+            resetModal.style.display = 'none';
+            alert("Seu pedido foi enviado ao administrador. Você receberá um link de redefinição via e-mail ou WhatsApp em breve.");
+        });
+
+
+        // --- 4. FUNÇÕES EXISTENTES E MANIPULAÇÃO DOM ---
+
+        // [CÓDIGO EXISTENTE: loadContentFromFirestore]
+        // ******* Estas são funções placeholder, você precisa implementá-las ********
+        async function loadContentFromFirestore() { 
+            console.log("Simulando: Carregamento de conteúdo do Firestore...");
+            document.getElementById('main-content-container').innerHTML = `
+                <div class="content-section" id="featured-section">
+                    <header class="section-header">
+                        <h2>Em Destaque</h2>
+                    </header>
+                    <div class="content-grid" id="content-grid">
+                        </div>
+                </div>
+                <div class="content-section" id="recommended-section">
+                    <header class="section-header">
+                        <h2>Recomendados</h2>
+                    </header>
+                    <div class="content-grid" id="recommended-grid">
+                        </div>
+                </div>
+            `;
+            // Exemplo de injeção de card para teste:
+             const testCard = createItemCard({ id: 'test1', iconUrl: 'https://via.placeholder.com/90', title: 'Test App', description: 'Um app para testar a UI' });
+             document.getElementById('content-grid').appendChild(testCard);
+        }
+
+        // [CÓDIGO EXISTENTE: createItemCard]
+        function createItemCard(item) { 
+            const card = document.createElement('div');
+            card.className = 'app-card content-card';
+            card.setAttribute('data-id', item.id);
+            // Simulação de item.iconUrl e item.title
+            card.innerHTML = `
+                <img src="${item.iconUrl || 'https://via.placeholder.com/90'}" alt="${item.title}" class="app-icon">
+                <p class="app-title">${item.title}</p>
+                <p class="app-description">${item.description || 'Descrição curta.'}</p>
+            `;
+            return card;
+        }
+
+        // [CÓDIGO EXISTENTE: checkForForcedUpdate]
+        async function checkForForcedUpdate() { 
+            console.log("Verificando se há uma atualização forçada (Versão local: " + CURRENT_UI_VERSION + ")...");
+            // Lógica real buscaria a versão do servidor e compararia.
+        }
+
+        // --- Listeners (Abertura/Fechamento de Modais e Menu) ---
+        
+        // Listener para o botão hamburguer
+        document.getElementById('hamburger-btn').addEventListener('click', () => {
+            navMenu.classList.toggle('open');
+            menuOverlay.style.display = navMenu.classList.contains('open') ? 'block' : 'none';
+        });
+
+        // Abrir Modal de Detalhes
+        document.querySelector('main').addEventListener('click', (event) => { // Usando main para garantir que funciona em grids injetados
+            const card = event.target.closest('.content-card');
+            if (card) {
+                // Simulação de carregamento de detalhes
+                selectedItem = { 
+                    id: card.dataset.id, 
+                    title: card.querySelector('.app-title').textContent,
+                    iconUrl: card.querySelector('.app-icon').src,
+                    description: "Esta é a descrição completa do item. Aqui é onde você colocaria o texto longo e as especificações técnicas.",
+                    category: "Apps & Ferramentas"
+                };
+
+                document.getElementById('details-title').textContent = selectedItem.title;
+                document.getElementById('details-icon').src = selectedItem.iconUrl;
+                document.getElementById('details-category-info').textContent = selectedItem.category;
+                document.getElementById('details-full-description').textContent = selectedItem.description;
+
+                detailsModal.style.display = 'flex';
+                // Atualiza a visibilidade do botão/prompt após carregar os detalhes:
+                updateUIAfterAuth(currentUser); 
+            }
+        });
+
+        // Fechar Menu e Modais (Atualização para fechar novos modais)
+        document.addEventListener('click', (event) => {
+            const target = event.target;
+            
+            // Fechar Menu (clicando no overlay)
+            if (target === menuOverlay) {
+                navMenu.classList.remove('open');
+                menuOverlay.style.display = 'none';
+            }
+
+            // Fechar Modais 
+            if (target.classList.contains('modal-close')) {
+                 target.closest('.modal').style.display = 'none';
+            }
+            if (target === detailsModal || target === fullListModal || target === authModal || target === profileModal || target === resetModal) {
+                target.style.display = 'none';
+            }
+        });
+
+        // Mantém a animação de placeholder
+        const placeholderTexts = ["Pesquisar Apps, Jogos, Software...", "Experimente: GTA V, Xender, FRP tools..."];
+        let placeholderIndex = 0;
+        function updatePlaceholder() {
+            if (searchInput !== document.activeElement && searchInput.value.length === 0) {
+                searchInput.placeholder = placeholderTexts[placeholderIndex];
+                placeholderIndex = (placeholderIndex + 1) % placeholderTexts.length;
+            }
+        }
+        function startPlaceholderAnimation() {
+            setInterval(updatePlaceholder, 10000); 
+            updatePlaceholder(); 
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadContentFromFirestore();
+            await checkForForcedUpdate(); 
+            startPlaceholderAnimation();
+        });
+
+    </script>
+</body>
+</html>
